@@ -52,6 +52,13 @@ Recurring things to check on any Kit (governance) change here, first seen in the
   rm -rf coverage-raw before run_tests is correct (fixtures.js and check-coverage.mjs both use cwd/coverage-raw).
   Suggested fix: `git reset --soft $(git merge-base origin/main HEAD)` around ci-local so index-vs-HEAD checks see the branch.
   Whole-tree checks (secret-files, focused-tests via ls-files) are not in this class.
+  Round 4 (same day): PASS. local_checks() soft-resets the CLONE to merge-base, runs ci-local, resets back to $sha. Verified by
+  reading: reset only touches the private mktemp clone; restore failure returns 1 (step FAILs, failure posted for $sha); 50-pr-size
+  merge-base(origin/main, base)=base, same count; check-file-size takes staged mode; ratchet waivers count across whole branch.
+  Leftovers (Suggestions): sha==merge-base (ci-report on a main commit) is still vacuous; ci-report.sh still has no self-test.
+- PR #21 merge-gate re-review (2026-12-17, head 562c053, 7003-line diff): PASS, no new Critical/Warning. Delta since d95f236 =
+  ci-report.sh (as in round 4) + CLAUDE.md "CI runs locally" paragraph. Still-true: release-density/trend-audit hooks unwrapped,
+  .recorder.log.1 not ignored, `gitleaks git` subcommand needs gitleaks >= 8.19 (unverified locally). security-sensitive.txt was empty.
 
 **Why:** these are what needed real verification, not just reading the diff.
 **How to apply:** grep these first on governance diffs; mark any behavior you could not run as unverified (no shell).
@@ -59,3 +66,4 @@ Recurring things to check on any Kit (governance) change here, first seen in the
 Reviewer-tool quirks:
 - The guard refuses a Grep `glob` with a brace group that contains `/` (e.g. `{CLAUDE.md,.claude/x.md}`). Use one Grep call per path.
 - A ~6.8k-line PR diff exceeds one Read; read it in 300-600 line chunks (the recorder checks every line was read).
+  Lines ~3600-4300 (guard-review-marker.sh, kit-capabilities.tsv) are very long lines: use <=350-line chunks there or the Read errors.

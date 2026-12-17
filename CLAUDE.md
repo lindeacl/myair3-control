@@ -171,8 +171,8 @@ Kit installed.
 The required `test` check on `main` is posted from this machine. After pushing to
 a PR branch, run `scripts/ci-report.sh`: it runs `ci-local.sh`, the secret scan, the
 syntax and format checks, the Playwright suite and the coverage floor on that exact
-commit in a fresh clone, and reports pass or fail to GitHub. `npm audit` only warns
-there for now. A new commit needs a new run. Never post a `test` status any other way.
+commit in a fresh clone, and reports pass or fail to GitHub. `npm audit` blocks there
+on high or critical advisories, and when it cannot run. A new commit needs a new run. Never post a `test` status any other way.
 
 ## Reviewer canary policy
 
