@@ -168,6 +168,12 @@ review-size limit is enforced by `.claude/ci-checks.d/50-pr-size.sh`, which
 `origin/main`, leaving out only files that are byte-for-byte what the Governance
 Kit installed.
 
+The required `test` check on `main` is posted from this machine. After pushing to
+a PR branch, run `scripts/ci-report.sh`: it runs `ci-local.sh`, the secret scan, the
+syntax and format checks, the Playwright suite and the coverage floor on that exact
+commit in a fresh clone, and reports pass or fail to GitHub. `npm audit` only warns
+there for now. A new commit needs a new run. Never post a `test` status any other way.
+
 ## Reviewer canary policy
 
 Monthly, or before a major release, run each canary in

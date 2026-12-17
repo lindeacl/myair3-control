@@ -29,8 +29,19 @@ Recurring things to check on any Kit (governance) change here, first seen in the
 - .claude/ci-checks.d/50-pr-size.sh (added 2026-12-17, project-owned): exempts files matching .claude/.kit-installed-hashes
   read from the INDEX (same branch can add its own exemptions; guard only asks on agent Edit/Write of that file), skips when
   origin/main is missing (fail-open), measures HEAD+index not the pushed ref in pre-push, ignores binaries. Re-check if changed.
+  2nd review same day: script unchanged, those Warnings still open; also no committed self-test (like test-check-after-edit.sh),
+  LIMIT not covered by check-ratchets.sh. Guard GATE_PATHS (guard-review-marker.sh:177) does match "ci-checks" and "installed".
+- PR #21 merge-gate review (2026-12-17, head d95f236): PASS, no new Critical/Warning. Still-true Suggestions: push-scope mismatch
+  (above), .recorder.log.1 not ignored, .kit-installed-hashes omits Kit-installed lane agents + ci-checks.d/README.md (pr-size
+  counts them: stricter, not looser), release-density/trend-audit hooks unwrapped (logged 2026-12-17 13:07). Lane mode is OFF
+  (.claude/review-lanes absent). record-review OTHER_RE expects .canary-scratch-<8 hex> but setup-canary.sh uses <id> (lane mode only).
 - CLAUDE.md still describes test.yml as running server-side (lines ~30, 113, 142, 147, 154, 364) while the 2026-12-17 note says
   it is disabled; test.yml in the repo still has push/pull_request triggers (disabling is a GitHub-side setting, unverifiable here).
+
+- scripts/ci-report.sh (staged 2026-12-17): posts the required `test` status from a local fresh clone. Reviewed FAIL: its
+  skip grep `\btest\.(skip|fixme)\(` misses test.describe.skip/fixme and testInfo.skip; playwright.config.js has no forbidOnly
+  (only the 80% coverage floor backstops .only); --dry-run only honoured as $1; runs test.yml's step list, not ci-local.sh's
+  (no focused-tests/secret-files/file-size/kit-advisory); thresholds come from the tested commit. Re-check these on its next diff.
 
 **Why:** these are what needed real verification, not just reading the diff.
 **How to apply:** grep these first on governance diffs; mark any behavior you could not run as unverified (no shell).
