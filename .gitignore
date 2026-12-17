@@ -37,3 +37,14 @@ coverage-raw/
 # Mutation Testing — Stryker's sandbox + HTML/JSON report output
 .stryker-tmp/
 reports/
+.claude/.mutation-last-run
+.claude/.canary-last-run
+.claude/.slow-pass
+.claude/.recorder.log
+.claude/review-input/
+.claude/.review-lanes.d/
+.claude/dashboard/
+.claude/.readiness*
+.claude/kit-backup-*/
+.claude/.review-pass.proof
+.claude/.infra-plan-reviewed-*

@@ -1,0 +1,11 @@
+# <path> <hash> <reason>: files this project keeps its own version of (manage with kit-doctor.sh --own / --disown / --reviewed).
+# The hash is the Kit's STOCK hash of the file as it was when ownership was taken, NOT the hash of your local file: it is how the doctor sees that the Kit changed its version since.
+scripts/init-defect-density-baseline.sh - locally modified before a Kit install or upgrade (matched no released Kit version); kept automatically
+scripts/require-trend-audit.sh - locally modified before a Kit install or upgrade (matched no released Kit version); kept automatically
+scripts/count-kloc.sh - locally modified before a Kit install or upgrade (matched no released Kit version); kept automatically
+scripts/lint-and-test.sh d4efb313f6a4410deb50bac1f326fd8c48475c784e9c84d18aa30d32bad05959 locally modified before a Kit install or upgrade (matched no released Kit version); kept automatically
+scripts/require-release-density.sh - locally modified before a Kit install or upgrade (matched no released Kit version); kept automatically
+scripts/defect-density.sh - locally modified before a Kit install or upgrade (matched no released Kit version); kept automatically
+scripts/log-defect.sh - locally modified before a Kit install or upgrade (matched no released Kit version); kept automatically
+.claude/agents/code-reviewer.md cfb20b354287f8fe20e107ee11f7741940af7d1d3869ac57cf14753a103f36ad Kit reviewer plus this project's defect-discipline checklist and its own model pin
+.husky/pre-commit a2c43f885696029311f9cd6ca504c3b0401a665cb58988c31da7dec524f3d1d7 Kit blocks merged into this project's own hook, which runs its own tests and coverage

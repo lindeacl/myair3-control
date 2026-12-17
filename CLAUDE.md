@@ -3,15 +3,17 @@
 
 ## Agent Topology — models
 
-- **Code reviewer: a SEPARATE Opus agent** — `.claude/agents/code-reviewer.md`
-  (pinned `model: claude-opus-4-8`).
+- **Code reviewer: a SEPARATE Opus 5.5 agent** — `.claude/agents/code-reviewer.md`
+  (pinned `model: claude-opus-5-5`; the `code-reviewer-security` and `code-reviewer-tests`
+  lanes use the same pin). Dev subagents: Sonnet 5.5.
 - **Never set `CLAUDE_CODE_SUBAGENT_MODEL`.** It overrides every subagent's
   frontmatter — including the reviewer's Opus pin. Keep it unset.
 
 ## Code review policy
 
 All code changes go through the `code-reviewer` subagent before commit.
-Delegate to it after any Edit or Write, before staging.
+Stage the change first, then delegate to it: it reviews the staged diff and only
+reports. Fix what it finds, re-stage, and run it again.
 A PreToolUse hook blocks `git commit` when no matching review is on record —
 if you hit that block, run the reviewer rather than working around it.
 
@@ -82,8 +84,8 @@ PR: `scripts/pr-open.sh <base> <title> [body]`.
 
 Before merging: delegate to the `code-reviewer` subagent against the PR's
 actual diff (`scripts/pr-diff.sh <pr-number>`), not just the local working
-tree. Zero Critical issues → write `.claude/.pr-review-pass-<PR#>` with the
-PR's head SHA.
+tree. A PASS verdict is recorded by the harness as `.claude/.pr-review-pass-<PR#>`
+(the PR's head SHA); never write that marker yourself.
 
 **Clean review does not authorize merging by itself.** Ask the user to
 confirm merging *this specific PR* in *this turn*, then write
@@ -103,7 +105,7 @@ pipeline, a cloud backend, or a database, add the matching pattern to
 
 ## Defect density policy
 
-Every Critical/Warning the code-reviewer fixes, and every production
+Every Critical/Warning the code-reviewer finds, and every production
 incident, gets logged: `scripts/log-defect.sh --severity ... --class ...
 --files ... --source review|incident`. Name the bug's CLASS (see
 docs/DEFECT_DISCIPLINE.md Rule 1), not just the instance.

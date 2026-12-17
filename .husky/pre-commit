@@ -60,3 +60,12 @@ npx playwright test
 
 # ── Coverage floor (TESTING_HANDOFF.md — "coverage as a ratchet, not a target") ─
 node scripts/check-coverage.mjs
+
+# ── Review-proof check (Agent Governance Kit) ─────────────────────────────────
+# A marker only counts when scripts/record-review.sh recorded it (the SubagentStop hook
+# for the code-reviewer subagent, or a human via --by-human).
+./scripts/verify-review-proof.sh || exit 1
+
+# ── Local CI (Agent Governance Kit) ───────────────────────────────────────────
+# Model-pin check + this project's own checks in .claude/ci-checks.d/*.sh.
+./scripts/ci-local.sh --no-tests || exit 1
