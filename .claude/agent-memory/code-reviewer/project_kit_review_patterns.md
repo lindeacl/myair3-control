@@ -42,6 +42,11 @@ Recurring things to check on any Kit (governance) change here, first seen in the
   skip grep `\btest\.(skip|fixme)\(` misses test.describe.skip/fixme and testInfo.skip; playwright.config.js has no forbidOnly
   (only the 80% coverage floor backstops .only); --dry-run only honoured as $1; runs test.yml's step list, not ci-local.sh's
   (no focused-tests/secret-files/file-size/kit-advisory); thresholds come from the tested commit. Re-check these on its next diff.
+  Round 2 (same day): PASS. Fixed: jq on Playwright JSON .stats (expected>0, skipped/unexpected/flaky==0), --forbid-only, any-position
+  --dry-run, calls ci-local.sh --no-tests. Open Warnings: in a clean clone check-ratchets.sh (index vs HEAD) and check-file-size.sh
+  (staged, else KIT_BASE_REF, else "nothing to check" exit 0) are VACUOUS -> set KIT_BASE_REF=origin/main; --no-tests also skips any
+  future *.slow.sh; coverage-raw/ not wiped before tests (a force-added coverage-raw/*.json would be merged); no self-test.
+  General lesson: any Kit check that diffs index-vs-HEAD passes vacuously when run on a checked-out commit.
 
 **Why:** these are what needed real verification, not just reading the diff.
 **How to apply:** grep these first on governance diffs; mark any behavior you could not run as unverified (no shell).

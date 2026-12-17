@@ -77,11 +77,13 @@ run_tests() {
 
 step "install"        npm ci
 if [ -z "$failed" ]; then
-  step "local checks"   bash scripts/ci-local.sh --no-tests   # includes the size limit
+  # KIT_BASE_REF: nothing is staged in a fresh clone, so the ratchet and file-size checks compare against main
+  step "local checks"   env KIT_BASE_REF=origin/main bash scripts/ci-local.sh --no-tests   # includes the size limit
   step "secret scan"    gitleaks git --no-banner --log-opts="origin/main..HEAD" .
   step "html/js"        node scripts/check-html-js.mjs index.html
   step "formatting"     npm run format:check
   step "after-edit gate" scripts/test-check-after-edit.sh
+  rm -rf coverage-raw   # coverage must come from this run, never from committed files
   step "tests"          run_tests
   step "coverage"       node scripts/check-coverage.mjs
   # Reported but not blocking: the dev dependencies on main already have known advisories.
