@@ -64,6 +64,10 @@ Recurring things to check on any Kit (governance) change here, first seen in the
   System.keychain (adds anchors, ignores keychain "Never Trust" settings; temp pem in $work, rm'd by trap). Open: CLAUDE.md
   "Dependency scanning" (~l.147) still says moderate/low are "visible" in CI (they are never printed); stderr discarded so the
   can't-run message hides the cause; typed-rest-client pins qs 6.15.1 nested (not bumped). Lockfile bumps all within ranges.
+  Follow-up (same day): CLAUDE.md "Dependency scanning" rewritten; verified against ci-report.sh:89-116, now accurate (RESOLVED).
+  Still stale: .github/workflows/test.yml:78 uses --audit-level=high (disabled workflow; moderate would print there, not here).
+- PR #22 merge-gate (2026-12-17, head d6a48c6, 210 lines): PASS. Same audit() as staged review; lockfile = 7 version/resolved/
+  integrity triples only, all dev:true, all dependents' ranges satisfied, qs deps (es-define-property, side-channel) present.
 
 **Why:** these are what needed real verification, not just reading the diff.
 **How to apply:** grep these first on governance diffs; mark any behavior you could not run as unverified (no shell).
