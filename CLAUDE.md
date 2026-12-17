@@ -144,10 +144,10 @@ releases before there's anything to compare.
 
 ## Dependency scanning
 
-`npm audit --audit-level=high` runs in CI on every push/PR (TESTING_HANDOFF.md
-§5), gated on high/critical findings only. Moderate/low findings are visible
-but don't block — see this repo's CI run for anything currently accepted and
-why (documented at the point the finding first appeared, not silently ignored).
+`scripts/ci-report.sh` runs `npm audit` on the commit it is checking (TESTING_HANDOFF.md
+§5). A high or critical advisory fails the required `test` check, and so does an audit
+that cannot run. Moderate and low findings don't block and aren't printed there; run
+`npm audit` to see them.
 
 ## CI governance stages (CI_TEMPLATES.md)
 
@@ -171,8 +171,8 @@ Kit installed.
 The required `test` check on `main` is posted from this machine. After pushing to
 a PR branch, run `scripts/ci-report.sh`: it runs `ci-local.sh`, the secret scan, the
 syntax and format checks, the Playwright suite and the coverage floor on that exact
-commit in a fresh clone, and reports pass or fail to GitHub. `npm audit` only warns
-there for now. A new commit needs a new run. Never post a `test` status any other way.
+commit in a fresh clone, and reports pass or fail to GitHub. `npm audit` blocks there
+on high or critical advisories, and when it cannot run. A new commit needs a new run. Never post a `test` status any other way.
 
 ## Reviewer canary policy
 

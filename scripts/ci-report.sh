@@ -7,7 +7,7 @@
 #   scripts/ci-report.sh --dry-run [commit]   check it, post nothing
 #
 # Checks: scripts/ci-local.sh (incl. the PR size limit), gitleaks, html/js, formatting, the after-edit
-# gate test, Playwright (no .only, no skipped or flaky tests) and the coverage floor. npm audit warns only.
+# gate test, Playwright (no .only, no skipped or flaky tests), the coverage floor, and npm audit (high and critical block).
 # Like any CI config kept in the repo, the checks and their thresholds come from the commit under test.
 #
 # The commit must already be pushed. Uncommitted changes are never part of the run.
@@ -86,6 +86,23 @@ local_checks() {
   return "$rc"
 }
 
+# Blocks on a high or critical advisory, and also when the audit cannot run at all.
+audit() {
+  local json ca="$work/system-ca.pem" found
+  json=$(npm audit --json 2>/dev/null)
+  if ! jq -e .metadata.vulnerabilities <<<"$json" >/dev/null 2>&1 \
+     && [ -z "${NODE_EXTRA_CA_CERTS:-}" ] && command -v security >/dev/null 2>&1 \
+     && security find-certificate -a -p /Library/Keychains/System.keychain > "$ca" 2>/dev/null; then
+    # On a network that inspects TLS, macOS trusts the proxy's certificate and Node does not.
+    # Retry with the certificates from the Mac's system keychain; verification stays on.
+    json=$(NODE_EXTRA_CA_CERTS="$ca" npm audit --json 2>/dev/null)
+  fi
+  jq -e .metadata.vulnerabilities <<<"$json" >/dev/null 2>&1 \
+    || { echo "npm audit could not run (network or registry problem), so nothing was checked"; return 1; }
+  found=$(jq -r '.vulnerabilities | to_entries[] | select(.value.severity == "high" or .value.severity == "critical") | "\(.value.severity)  \(.key)"' <<<"$json") || return 1
+  [ -z "$found" ] || { printf '%s\n' "$found"; return 1; }
+}
+
 step "install"        npm ci
 if [ -z "$failed" ]; then
   step "local checks"   local_checks   # includes the size limit
@@ -96,8 +113,7 @@ if [ -z "$failed" ]; then
   rm -rf coverage-raw   # coverage must come from this run, never from committed files
   step "tests"          run_tests
   step "coverage"       node scripts/check-coverage.mjs
-  # Reported but not blocking: the dev dependencies on main already have known advisories.
-  if npm audit --audit-level=high >/dev/null 2>&1; then echo "PASS  npm audit"; else echo "WARN  npm audit found high or critical advisories (not blocking)"; fi
+  step "npm audit"      audit
 fi
 
 if [ -z "$failed" ]; then
