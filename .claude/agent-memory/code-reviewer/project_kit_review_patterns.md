@@ -9,17 +9,32 @@ Recurring things to check on any Kit (governance) change here, first seen in the
 
 - Project-owned gates are NOT covered by the Kit guard's GATE_PATHS or by check-ratchets.sh: scripts/check-after-edit.sh,
   scripts/check-html-js.mjs, scripts/check-coverage.mjs (holds the real 80% coverage floor), scripts/test-check-after-edit.sh.
-  The guard has no extension file. Re-check whether this gap is still open.
-- Defect logging is double-sourced: record-review.sh / record-pr-review.sh auto-log the reviewer's `DEFECT:` lines through
-  scripts/log-defect.sh, but CLAUDE.md (Defect density policy) and the project checklist in code-reviewer.md still tell the
-  author to run log-defect.sh, which produces duplicate .claude/defects.jsonl entries (review-source only, so not the release gate).
+  Logged in defects.jsonl 2026-12-17 and left open on purpose: do not re-raise unless it changes.
+- Defect logging is double-sourced (recorders auto-log DEFECT: lines AND CLAUDE.md tells the author to run log-defect.sh).
+  Logged 2026-12-17 and left open on purpose: do not re-raise.
+- CI workflow is disabled by user decision (CI runs locally via ci-local.sh): never flag "CI not running".
 - .husky/pre-commit keeps the project's own marker-hash check at the top AND calls verify-review-proof.sh + ci-local.sh at the
   end. Both hash plain `git diff --cached`, so they agree. Confirm that still holds if either side changes.
-- The PreToolUse require-push-approval.sh gates EVERY push (it ignores .claude/protected-branches), while CLAUDE.md says
-  feature branches push freely. This predates the upgrade.
+- Push-gate scope: PreToolUse require-push-approval.sh gates EVERY push (ignores .claude/protected-branches); .husky/pre-push
+  and CLAUDE.md say feature branches push freely. Fails closed (over-blocks). Predates 2.36.14.
+- settings.json hook wrappers: five PreToolUse gates got the `[ -x "$CLAUDE_PROJECT_DIR/..." ] || exit 2` fail-closed guard,
+  but require-release-density.sh and require-trend-audit.sh did not (plain `cd ... && ./script`, exit 1/127 = non-blocking).
+  Release gate is dormant today. Check whether a later change fixed it.
+- scripts/track-merge-for-audit.sh is the OLD standalone-hook version; 2.36.14's require-merge-approval.sh calls it with
+  "$PR" "$APPROVED_SHA" + KIT_AUDIT_STATE_DIR, which it ignores (re-parses PR = first number in the command). Sampling only.
+- .gitignore lacks .claude/.recorder.log.1 (the recorders rotate the log at 256 KB).
+- check-focused-tests.sh counts everything under e2e/ as a test file; e2e/fixtures.js and e2e/support/mock-controller.js
+  have no test()/it( calls, so they do not trip the "no assertion" rule. Re-check if helpers gain test.extend-style calls.
+
+- .claude/ci-checks.d/50-pr-size.sh (added 2026-12-17, project-owned): exempts files matching .claude/.kit-installed-hashes
+  read from the INDEX (same branch can add its own exemptions; guard only asks on agent Edit/Write of that file), skips when
+  origin/main is missing (fail-open), measures HEAD+index not the pushed ref in pre-push, ignores binaries. Re-check if changed.
+- CLAUDE.md still describes test.yml as running server-side (lines ~30, 113, 142, 147, 154, 364) while the 2026-12-17 note says
+  it is disabled; test.yml in the repo still has push/pull_request triggers (disabling is a GitHub-side setting, unverifiable here).
 
 **Why:** these are what needed real verification, not just reading the diff.
 **How to apply:** grep these first on governance diffs; mark any behavior you could not run as unverified (no shell).
 
-Reviewer-tool quirk: the guard refuses a Grep `glob` with a brace group that contains `/` (e.g. `{CLAUDE.md,.claude/x.md}`).
-Use one Grep call per path instead.
+Reviewer-tool quirks:
+- The guard refuses a Grep `glob` with a brace group that contains `/` (e.g. `{CLAUDE.md,.claude/x.md}`). Use one Grep call per path.
+- A ~6.8k-line PR diff exceeds one Read; read it in 300-600 line chunks (the recorder checks every line was read).

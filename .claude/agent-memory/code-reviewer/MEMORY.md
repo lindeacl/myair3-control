@@ -1,1 +1,1 @@
-- [Kit review patterns](project_kit_review_patterns.md): governance-diff checks (unguarded project gates, double defect logging, push-gate scope) and a Grep-glob quirk
+- [Kit review patterns](project_kit_review_patterns.md): governance-diff checks (open/excluded findings, unguarded release-gate hooks, push scope, tracker skew) and tool quirks

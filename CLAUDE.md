@@ -161,6 +161,13 @@ and doesn't run at all for a merge via the GitHub web UI). A separate
 `mutation-testing` job runs weekly (Monday 06:00 UTC) and on release tags
 — see "Mutation testing" below for why it doesn't fail the build yet.
 
+**CI runs locally.** The maintainer's decision (2026-12-17): checks run on this
+machine, and the GitHub Actions workflow above is disabled. The 1,000-line
+review-size limit is enforced by `.claude/ci-checks.d/50-pr-size.sh`, which
+`scripts/ci-local.sh` runs at pre-commit and pre-push. It counts the branch against
+`origin/main`, leaving out only files that are byte-for-byte what the Governance
+Kit installed.
+
 ## Reviewer canary policy
 
 Monthly, or before a major release, run each canary in
