@@ -59,6 +59,11 @@ Recurring things to check on any Kit (governance) change here, first seen in the
 - PR #21 merge-gate re-review (2026-12-17, head 562c053, 7003-line diff): PASS, no new Critical/Warning. Delta since d95f236 =
   ci-report.sh (as in round 4) + CLAUDE.md "CI runs locally" paragraph. Still-true: release-density/trend-audit hooks unwrapped,
   .recorder.log.1 not ignored, `gitleaks git` subcommand needs gitleaks >= 8.19 (unverified locally). security-sensitive.txt was empty.
+- ci-report.sh audit() (staged 2026-12-17, branch agent/update-dev-deps): PASS. Fail-closed on every path read (npm/jq missing,
+  error JSON, non-JSON, npm v6 format -> to_entries on null errors -> return 1). macOS retry = NODE_EXTRA_CA_CERTS from
+  System.keychain (adds anchors, ignores keychain "Never Trust" settings; temp pem in $work, rm'd by trap). Open: CLAUDE.md
+  "Dependency scanning" (~l.147) still says moderate/low are "visible" in CI (they are never printed); stderr discarded so the
+  can't-run message hides the cause; typed-rest-client pins qs 6.15.1 nested (not bumped). Lockfile bumps all within ranges.
 
 **Why:** these are what needed real verification, not just reading the diff.
 **How to apply:** grep these first on governance diffs; mark any behavior you could not run as unverified (no shell).

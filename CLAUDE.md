@@ -144,10 +144,10 @@ releases before there's anything to compare.
 
 ## Dependency scanning
 
-`npm audit --audit-level=high` runs in CI on every push/PR (TESTING_HANDOFF.md
-§5), gated on high/critical findings only. Moderate/low findings are visible
-but don't block — see this repo's CI run for anything currently accepted and
-why (documented at the point the finding first appeared, not silently ignored).
+`scripts/ci-report.sh` runs `npm audit` on the commit it is checking (TESTING_HANDOFF.md
+§5). A high or critical advisory fails the required `test` check, and so does an audit
+that cannot run. Moderate and low findings don't block and aren't printed there; run
+`npm audit` to see them.
 
 ## CI governance stages (CI_TEMPLATES.md)
 
