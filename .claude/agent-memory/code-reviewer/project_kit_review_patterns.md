@@ -47,6 +47,11 @@ Recurring things to check on any Kit (governance) change here, first seen in the
   (staged, else KIT_BASE_REF, else "nothing to check" exit 0) are VACUOUS -> set KIT_BASE_REF=origin/main; --no-tests also skips any
   future *.slow.sh; coverage-raw/ not wiped before tests (a force-added coverage-raw/*.json would be merged); no self-test.
   General lesson: any Kit check that diffs index-vs-HEAD passes vacuously when run on a checked-out commit.
+  Round 3 (same day): PASS. env KIT_BASE_REF=origin/main fixes check-file-size.sh only; check-ratchets.sh has NO KIT_BASE_REF
+  support (index vs HEAD, lines 31-34/144/186), so ratchets stay vacuous and the new comment (ci-report.sh:80) claims otherwise.
+  rm -rf coverage-raw before run_tests is correct (fixtures.js and check-coverage.mjs both use cwd/coverage-raw).
+  Suggested fix: `git reset --soft $(git merge-base origin/main HEAD)` around ci-local so index-vs-HEAD checks see the branch.
+  Whole-tree checks (secret-files, focused-tests via ls-files) are not in this class.
 
 **Why:** these are what needed real verification, not just reading the diff.
 **How to apply:** grep these first on governance diffs; mark any behavior you could not run as unverified (no shell).

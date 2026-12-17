@@ -75,10 +75,20 @@ run_tests() {
     || { echo "not every test ran and passed: $(jq -c .stats "$report" 2>/dev/null)"; return 1; }
 }
 
+# The ratchet and file-size checks look at staged changes, so while they run the clone's HEAD sits
+# at the merge-base with main and the whole branch is staged.
+local_checks() {
+  local base rc=0
+  base=$(git merge-base origin/main HEAD) || return 1
+  git reset -q --soft "$base" || return 1
+  KIT_BASE_REF=origin/main bash scripts/ci-local.sh --no-tests || rc=$?
+  git reset -q --soft "$sha" || return 1
+  return "$rc"
+}
+
 step "install"        npm ci
 if [ -z "$failed" ]; then
-  # KIT_BASE_REF: nothing is staged in a fresh clone, so the ratchet and file-size checks compare against main
-  step "local checks"   env KIT_BASE_REF=origin/main bash scripts/ci-local.sh --no-tests   # includes the size limit
+  step "local checks"   local_checks   # includes the size limit
   step "secret scan"    gitleaks git --no-banner --log-opts="origin/main..HEAD" .
   step "html/js"        node scripts/check-html-js.mjs index.html
   step "formatting"     npm run format:check
