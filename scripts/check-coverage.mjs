@@ -29,7 +29,7 @@ const DIR = path.join(process.cwd(), 'coverage-raw');
 // instance, whose coverage is best-effort. This is a tooling gap, not an app
 // gap; it makes the number a slight underestimate, not an overestimate.
 const floorArg = process.argv.find((a) => a.startsWith('--floor='));
-const FLOOR = floorArg ? Number(floorArg.split('=')[1]) : 80;
+const FLOOR = floorArg ? Number(floorArg.split('=')[1]) : 90;
 
 if (!fs.existsSync(DIR)) {
   console.error('✖ No coverage-raw/ directory found — run `npx playwright test` first.');

@@ -32,13 +32,13 @@ actually wired into pre-commit and CI instead:
 - `scripts/check-coverage.mjs` — no Vitest/unit layer exists here (nothing
   isolable to unit-test in a single-file, bundler-free app), so this measures
   real V8 execution coverage of index.html's inline script during the E2E
-  run instead, via `e2e/fixtures.js`. Floor is 80% (measured 84.8%, minus a
-  hair — TESTING_HANDOFF.md's "ratchet, not a target"). Mode buttons, fan
-  speed, the native-only raw-output fetch (faking `window.Capacitor` to make
-  `isNative()` true), and a network-failure path are all covered now. Still
-  untested: zone temp/damper set, zone name editing, and the live-poll
-  auto-refresh interval itself. Raise the floor as the suite grows; never
-  lower it without saying why.
+  run instead, via `e2e/fixtures.js`. Floor is 90% (measured 94.7% with 39 tests,
+  minus a few points — TESTING_HANDOFF.md's "ratchet, not a target"). Mode
+  buttons, fan speed, the native-only raw-output fetch (faking
+  `window.Capacitor` to make `isNative()` true), a network-failure path, zone
+  temp and damper set, zone name editing, and the live-poll refresh interval
+  (`e2e/zone-controls.spec.js`, with a paused fake clock) are all covered now.
+  Raise the floor as the suite grows; never lower it without saying why.
 
 ## Defect discipline (from DEFECT_DISCIPLINE.md)
 
