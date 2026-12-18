@@ -375,9 +375,9 @@ with this section the same way `MUTATION_TESTING.md` pairs with
 - [ ] Integration tests for all API endpoints
 - [ ] Component tests for all interactive UI elements (if applicable)
 - [ ] E2E tests for all critical user journeys
-- [ ] Minimum coverage threshold: **80% real V8 execution coverage of
+- [ ] Minimum coverage threshold: **90% real V8 execution coverage of
       index.html's inline script during the Playwright E2E run**
-      (measured 84.8% at the time this floor was set; enforced by
+      (measured 94.7% when this floor was last raised, from 80%; enforced by
       `scripts/check-coverage.mjs` in CI) — bootstrapped at this
       codebase's measured coverage, not an arbitrary target, per
       `TESTING_HANDOFF.md` §4's ratchet pattern. No separate unit-test

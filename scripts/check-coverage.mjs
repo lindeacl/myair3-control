@@ -16,8 +16,8 @@ import fs from 'fs';
 import path from 'path';
 
 const DIR = path.join(process.cwd(), 'coverage-raw');
-// Floor = measured reality (84.8% as of the E2E suite this was set against)
-// minus a hair for churn, per TESTING_HANDOFF.md's coverage policy: this is
+// Floor = measured reality (94.7% with the 39-test E2E suite; first set at 80%
+// against 84.8%) minus a few points for churn, per TESTING_HANDOFF.md's coverage policy: this is
 // a regression floor, not a target -- raise it as the suite grows, never
 // lower it without a comment explaining why.
 //
