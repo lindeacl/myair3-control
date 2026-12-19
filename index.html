@@ -1698,6 +1698,15 @@ function openZoneDetail(z) {
   tempInput.value = '22';
   percentInput.value = '80';
   settingSelect.value = '1';
+  // The readouts mirroring those fields are only rewritten by applyZoneState(),
+  // so reset them too or they keep showing the previous zone's values until
+  // this zone's first live read lands.
+  document.getElementById('zone-percent-display-val').textContent = percentInput.value + '%';
+  document.getElementById('zone-temp-display').innerHTML = (parseFloat(tempInput.value) || 0).toFixed(1) + '<span class="dial-unit">°</span>';
+  updateDialRing('zone-dial-ring', tempInput.value, false);
+  const stateDisplay = document.getElementById('zone-state-display');
+  stateDisplay.textContent = '—';
+  stateDisplay.className = 'stat-value';
 
   nameInput.value = names[z] || '';
   const temp = temps[z] || {};
