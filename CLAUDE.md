@@ -174,6 +174,11 @@ syntax and format checks, the Playwright suite and the coverage floor on that ex
 commit in a fresh clone, and reports pass or fail to GitHub. `npm audit` blocks there
 on high or critical advisories, and when it cannot run. A new commit needs a new run. Never post a `test` status any other way.
 
+**Test browser.** `playwright.config.js` points Playwright at `~/.cache/myair3-playwright`
+(unless `PLAYWRIGHT_BROWSERS_PATH` is already set, as in the harness image), so other
+projects' Playwright installs cannot delete it from the shared cache. Install it once,
+and again after a Playwright upgrade, with `npm run setup:browser`.
+
 ## Reviewer canary policy
 
 Monthly, or before a major release, run each canary in
