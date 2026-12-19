@@ -37,6 +37,57 @@ async function openZoneAndWaitForRead(page, zone, { temp, percent }) {
 const barrier = (page) =>
   page.evaluate(() => fetch('/proxy/getZoneData?zone=1').then((r) => r.text()));
 
+// Makes the controller answer every read of `zone` with the reading it has right
+// now, however the zone is changed afterwards: the unit not having applied a
+// just-sent command yet. Returns a function that restores live answers. (The
+// mock's own staleGetSystemData snapshot is taken before the seeding above, so
+// it would hand back defaults, not these seeded readings.)
+async function holdZoneReadsStale(page, state, zone) {
+  const old = { ...state.zones[zone] };
+  const handler = (route) => {
+    if (new URL(route.request().url()).searchParams.get('zone') !== String(zone)) {
+      return route.fallback();
+    }
+    return route.fulfill({
+      contentType: 'application/xml',
+      body: `<zoneData><setting>${old.setting}</setting><userPercentSetting>${old.userPercentSetting}</userPercentSetting><desiredTemp>${old.desiredTemp}</desiredTemp><actualTemp>${old.actualTemp}</actualTemp></zoneData>`,
+    });
+  };
+  await page.route('**/proxy/getZoneData**', handler);
+  return () => page.unroute('**/proxy/getZoneData**', handler);
+}
+
+// Clicks `link`, then waits until the page has sent the command, re-read the
+// zone afterwards (the getZoneData that follows the setZoneData) and finished
+// applying that read (refreshState() ends by rewriting the live-poll status
+// line, which is reset to a marker first). Returns the setZoneData URL.
+async function sendAndWaitForReread(page, link, zone, param) {
+  let setSent = false;
+  const onRequest = (req) => {
+    if (isZoneSet(zone, param)(req)) setSent = true;
+  };
+  page.on('request', onRequest);
+  const set = page.waitForResponse((res) => isZoneSet(zone, param)(res.request()));
+  const reread = page.waitForResponse((res) => {
+    const url = new URL(res.url());
+    return (
+      setSent &&
+      url.pathname.endsWith('/getZoneData') &&
+      url.searchParams.get('zone') === String(zone)
+    );
+  });
+  const status = page.locator('#live-poll-status');
+  await link.click();
+  const setUrl = (await set).url();
+  await status.evaluate((el) => {
+    el.textContent = 'awaiting post-command refresh';
+  });
+  await reread;
+  await expect(status).not.toHaveText('awaiting post-command refresh');
+  page.off('request', onRequest);
+  return setUrl;
+}
+
 test("setting a zone's desired temp sends that zone's command and shows the value for that zone only", async ({
   page,
 }) => {
@@ -47,9 +98,10 @@ test("setting a zone's desired temp sends that zone's command and shows the valu
   const tempInput = page.locator('[data-zone-temp-input]');
   await tempInput.fill('25.5');
 
-  const request = page.waitForResponse((res) => isZoneSet(2, 'desiredTemp')(res.request()));
-  await page.locator('[data-zone-temp-link]').click();
-  const url = new URL((await request).url());
+  const releaseStale = await holdZoneReadsStale(page, state, 2);
+  const url = new URL(
+    await sendAndWaitForReread(page, page.locator('[data-zone-temp-link]'), 2, 'desiredTemp'),
+  );
   expect(url.searchParams.get('desiredTemp')).toBe('25.5');
   expect(url.searchParams.get('zoneSetting')).toBe('0');
   expect(url.searchParams.has('userPercentSetting')).toBe(false);
@@ -59,9 +111,11 @@ test("setting a zone's desired temp sends that zone's command and shows the valu
   expect(state.zones[1].desiredTemp).toBe('23.5');
   expect(state.zones[3].desiredTemp).toBe('26');
 
-  // What the page shows once the post-command refresh has run.
+  // The post-command re-read has landed (see sendAndWaitForReread) and the
+  // controller answered it with the OLD 19: the page must keep the 25.5 typed.
   await expect(page.locator('#zone-temp-display')).toHaveText('25.5°');
   await expect(tempInput).toHaveValue('25.5');
+  await releaseStale();
 
   // Another zone's detail screen shows its own reading, not zone 2's.
   await page.locator('#zone-back').click();
@@ -88,9 +142,15 @@ test("setting a zone's damper percentage sends that zone's command and the displ
   await expect(page.locator('#zone-percent-display-val')).toHaveText('45%');
   expect(state.zones[3].userPercentSetting).toBe('55');
 
-  const request = page.waitForResponse((res) => isZoneSet(3, 'userPercentSetting')(res.request()));
-  await page.locator('[data-zone-percent-link]').click();
-  const url = new URL((await request).url());
+  const releaseStale = await holdZoneReadsStale(page, state, 3);
+  const url = new URL(
+    await sendAndWaitForReread(
+      page,
+      page.locator('[data-zone-percent-link]'),
+      3,
+      'userPercentSetting',
+    ),
+  );
   expect(url.searchParams.get('userPercentSetting')).toBe('45');
   expect(url.searchParams.get('zoneSetting')).toBe('0');
   expect(url.searchParams.has('desiredTemp')).toBe(false);
@@ -99,9 +159,11 @@ test("setting a zone's damper percentage sends that zone's command and the displ
   expect(state.zones[1].userPercentSetting).toBe('60');
   expect(state.zones[2].userPercentSetting).toBe('70');
 
-  // Still 45 after the post-command refresh re-read the controller.
+  // The post-command re-read has landed and the controller answered it with
+  // the OLD 55: the page must keep the 45 the user set.
   await expect(page.locator('#zone-percent-display-val')).toHaveText('45%');
   await expect(percentInput).toHaveValue('45');
+  await releaseStale();
 
   await page.locator('#zone-back').click();
   await openZoneAndWaitForRead(page, 1, { temp: '23.5', percent: '60' });
